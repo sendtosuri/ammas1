@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amma's Kitchen – Order Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #8B0000;
+    --crimson-light: #B22222;
+    --gold: #C9A84C;
+    --cream: #FDF8F0;
+    --warm-white: #FFFEF9;
+    --text-dark: #1a1a1a;
+    --text-muted: #666;
+    --border: #E8DDD0;
+    --section-bg: #FFF9F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); }
+
+  header {
+    background: var(--crimson);
+    color: white;
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+    border-bottom: 4px solid var(--gold);
+  }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 700; letter-spacing: 1px; }
+  header p { font-size: 0.95rem; color: #FFD9D9; margin-top: 4px; font-weight: 300; }
+  .phones {
+    display: flex; justify-content: center; gap: 2rem;
+    margin-top: 0.8rem; flex-wrap: wrap;
+  }
+  .phones a {
+    color: var(--gold); font-weight: 700; font-size: 1.05rem;
+    text-decoration: none; letter-spacing: 0.5px;
+  }
+  .phones a:hover { text-decoration: underline; }
+
+  .banner {
+    background: var(--gold);
+    color: var(--crimson);
+    text-align: center;
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+
+  .section-block { margin-bottom: 2.5rem; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--crimson);
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-note { font-size: 0.8rem; color: var(--text-muted); font-weight: 300; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+
+  .menu-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .menu-card.selected { border-color: var(--crimson); box-shadow: 0 0 0 2px var(--crimson); }
+  .menu-card img {
+    width: 100%; height: 140px; object-fit: cover;
+    display: block; background: #eee;
+  }
+  .menu-card .no-img {
+    width: 100%; height: 80px;
+    background: linear-gradient(135deg, #f5ece3, #ffe8d6);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 0.8rem;
+  }
+  .card-body { padding: 0.8rem; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+  .card-name { font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+  .card-price { font-size: 1rem; font-weight: 700; color: var(--crimson); white-space: nowrap; }
+  .card-controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+  .card-controls input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--crimson); cursor: pointer; }
+  .card-controls label { font-size: 0.85rem; cursor: pointer; user-select: none; }
+  .card-controls select {
+    margin-left: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 0.85rem;
+    background: var(--cream);
+    cursor: pointer;
+  }
+
+  .no-items { color: var(--text-muted); font-size: 0.9rem; padding: 0.5rem 0; }
+
+  .order-summary {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    position: sticky;
+    top: 1rem;
+  }
+  .summary-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--crimson); margin-bottom: 1rem; }
+  .summary-items { min-height: 40px; margin-bottom: 0.8rem; }
+  .summary-item { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .summary-total {
+    display: flex; justify-content: space-between;
+    font-weight: 700; font-size: 1.1rem;
+    color: var(--crimson);
+    padding-top: 0.5rem;
+    border-top: 2px solid var(--crimson);
+  }
+  .empty-cart { color: var(--text-muted); font-size: 0.88rem; }
+
+  .form-section { background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+  .form-section h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--crimson); margin-bottom: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.8rem; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.95rem;
+    font-family: 'Lato', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--crimson); }
+  .required-star { color: var(--crimson); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--crimson);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Lato', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .submit-btn:hover { background: var(--crimson-light); }
+  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  .message { text-align: center; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 700; }
+  .message.success { background: #e8f5e9; color: #2e7d32; }
+  .message.error { background: #fde8e8; color: #c62828; }
+
+  .loading { text-align: center; color: var(--text-muted); padding: 2rem; }
+
+  footer { background: var(--crimson); color: #FFD9D9; text-align: center; padding: 1.5rem; font-size: 0.85rem; margin-top: 2rem; }
+  footer .phones a { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    header h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Amma's Kitchen</h1>
+  <p>Cooked with care, served with love.</p>
+  <div class="phones">
+    <a href="tel:4409039090">📞 440-903-9090</a>
+    <a href="tel:9203216415">📞 920-321-6415</a>
+  </div>
+</header>
+<div class="banner">🌟 Idli / Dosa Batter 32oz – Only $5 &nbsp;|&nbsp; Biryani: Order 1 Day in Advance &nbsp;|&nbsp; Catering Available!</div>
+
+<main>
+  <div id="loading" class="loading">Loading this week's menu…</div>
+  <div id="menu-container" style="display:none">
+
+    <div class="order-summary">
+      <div class="summary-title">🛒 Your Order</div>
+      <div class="summary-items" id="summary-items"><div class="empty-cart">No items selected yet.</div></div>
+      <div class="summary-total"><span>Total</span><span id="total-amount">$0.00</span></div>
+    </div>
+
+    <div id="sections-container"></div>
+
+    <div class="form-section">
+      <h3>Your Details & Pickup Info</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name <span class="required-star">*</span></label>
+          <input type="text" id="customer-name" placeholder="Full name" required>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number <span class="required-star">*</span></label>
+          <input type="tel" id="customer-phone" placeholder="e.g. 440-555-1234" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Pickup Date <span class="required-star">*</span></label>
+          <input type="date" id="pickup-date" required>
+        </div>
+        <div class="form-group">
+          <label>Pickup Time <span class="required-star">*</span></label>
+          <input type="time" id="pickup-time" required>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Special Requests / Notes</label>
+          <textarea id="order-notes" rows="2" placeholder="Allergies, special instructions…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="order-message"></div>
+
+    <button class="submit-btn" id="submit-btn" onclick="placeOrder()">Place Order</button>
+  </div>
+</main>
+
+<footer>
+  <p>Amma's Kitchen &nbsp;|&nbsp; <span class="phones"><a href="tel:4409039090">440-903-9090</a> &nbsp;/&nbsp; <a href="tel:9203216415">920-321-6415</a></span></p>
+  <p style="margin-top:0.4rem; font-size:0.78rem; color:#ffaaaa;">© 2025 Amma's Kitchen. All rights reserved.</p>
+</footer>
+
+<script>
+// !! REPLACE with your deployed Google Apps Script Web App URL !!
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzack4mQ3LWwIZZ6ZxMLQXqPg5BWbDp4e1PZUKGrbZDp0KxHCOXbK-fEaoZLKywUx9/exec";
+
+var menuData = [];
+var orderItems = {};
+
+var SECTION_NOTES = {
+  "Evening Snacks": "Available Fri, Sat & Sun",
+  "Biryani": "Weekend — order 1 day in advance",
+  "Dosa Batter": "Available anytime — 32 oz"
+};
+
+// Default menu from Amma's Kitchen menu PDF
+// Once Google Sheets is set up, items will load from there instead
+var DEFAULT_MENU = [
+  {id:1,  section:"Evening Snacks", name:"Veg / Egg Puff (2pc)",      price:4.99,  available:"Yes", imageUrl:""},
+  {id:2,  section:"Evening Snacks", name:"Medhu Vada",                 price:4.99,  available:"Yes", imageUrl:""},
+  {id:3,  section:"Evening Snacks", name:"Chicken 65",                 price:11.99, available:"Yes", imageUrl:""},
+  {id:4,  section:"Evening Snacks", name:"Punugulu",                   price:4.99,  available:"Yes", imageUrl:""},
+  {id:5,  section:"Biryani",        name:"Chicken Biryani",            price:11.99, available:"Yes", imageUrl:""},
+  {id:6,  section:"Biryani",        name:"Mutton Biryani",             price:14.99, available:"Yes", imageUrl:""},
+  {id:7,  section:"Biryani",        name:"Paneer / Veg Biryani",       price:9.99,  available:"Yes", imageUrl:""},
+  {id:8,  section:"Biryani",        name:"Sweet Paan",                 price:1.49,  available:"Yes", imageUrl:""},
+  {id:9,  section:"Entrée",         name:"Paneer Frankie",             price:5.99,  available:"Yes", imageUrl:""},
+  {id:10, section:"Entrée",         name:"Pepper Chicken",             price:11.49, available:"Yes", imageUrl:""},
+  {id:11, section:"Entrée",         name:"Fried Rice",                 price:9.99,  available:"Yes", imageUrl:""},
+  {id:12, section:"Curry Point",    name:"Vada Curry",                 price:7.99,  available:"Yes", imageUrl:""},
+  {id:13, section:"Curry Point",    name:"Malai Kofta",                price:11.99, available:"Yes", imageUrl:""},
+  {id:14, section:"Curry Point",    name:"Vatha Kuzhambu",             price:5.49,  available:"Yes", imageUrl:""},
+  {id:15, section:"Curry Point",    name:"Sambar",                     price:5.49,  available:"Yes", imageUrl:""},
+  {id:16, section:"Curry Point",    name:"Veg Kurma",                  price:6.49,  available:"Yes", imageUrl:""},
+  {id:17, section:"Curry Point",    name:"Paneer Butter Masala",       price:8.49,  available:"Yes", imageUrl:""},
+  {id:18, section:"Curry Point",    name:"Channa Masala",              price:7.49,  available:"Yes", imageUrl:""},
+  {id:19, section:"Curry Point",    name:"Chicken Gravy",              price:10.99, available:"Yes", imageUrl:""},
+  {id:20, section:"Curry Point",    name:"Mutton Gravy",               price:13.99, available:"Yes", imageUrl:""},
+  {id:21, section:"Curry Point",    name:"Shrimp Thokku",              price:15.99, available:"Yes", imageUrl:""},
+  {id:22, section:"Dessert",        name:"Gajar (Carrot) Halwa",       price:9.99,  available:"Yes", imageUrl:""},
+  {id:23, section:"Dessert",        name:"Bread Halwa",                price:6.99,  available:"Yes", imageUrl:""},
+  {id:24, section:"Dosa Batter",    name:"Idli / Dosa Batter (32 oz)", price:5.00,  available:"Yes", imageUrl:""}
+];
+
+window.onload = function() {
+  var today = new Date();
+  var dateStr = today.toISOString().split('T')[0];
+  document.getElementById('pickup-date').setAttribute('min', dateStr);
+
+  if (SCRIPT_URL === "YOUR_APPS_SCRIPT_URL_HERE") {
+    // No backend configured yet — use default menu
+    menuData = DEFAULT_MENU;
+    renderMenu();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('menu-container').style.display = 'block';
+  } else {
+    fetch(SCRIPT_URL + "?action=getMenu")
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        menuData = (data.items || []).filter(function(i){ return i.available === "Yes" || i.available === true; });
+        if (menuData.length === 0) menuData = DEFAULT_MENU;
+        renderMenu();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('menu-container').style.display = 'block';
+      })
+      .catch(function(){
+        // Fallback to default menu if fetch fails
+        menuData = DEFAULT_MENU;
+        renderMenu();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('menu-container').style.display = 'block';
+      });
+  }
+};
+
+function renderMenu() {
+  var sections = {};
+  menuData.forEach(function(item){
+    if (!sections[item.section]) sections[item.section] = [];
+    sections[item.section].push(item);
+  });
+
+  var sectionOrder = ["Evening Snacks","Biryani","Entrée","Curry Point","Dessert","Dosa Batter"];
+  var extraSections = Object.keys(sections).filter(function(s){ return sectionOrder.indexOf(s) === -1; });
+  var allSections = sectionOrder.concat(extraSections);
+
+  var container = document.getElementById('sections-container');
+  container.innerHTML = '';
+  allSections.forEach(function(sec){
+    if (!sections[sec] || sections[sec].length === 0) return;
+    var block = document.createElement('div');
+    block.className = 'section-block';
+    var note = SECTION_NOTES[sec] ? '<span class="section-note">&nbsp;·&nbsp;' + SECTION_NOTES[sec] + '</span>' : '';
+    block.innerHTML = '<div class="section-title">🍛 ' + sec + note + '</div><div class="menu-grid" id="grid-' + safeid(sec) + '"></div>';
+    container.appendChild(block);
+    var grid = document.getElementById('grid-' + safeid(sec));
+    sections[sec].forEach(function(item){ grid.appendChild(makeCard(item)); });
+  });
+}
+
+function safeid(s){ return s.replace(/[^a-z0-9]/gi,'_'); }
+
+function makeCard(item){
+  var div = document.createElement('div');
+  div.className = 'menu-card';
+  div.id = 'card-' + item.id;
+  var imgHtml = item.imageUrl
+    ? '<img src="' + item.imageUrl + '" alt="' + item.name + '" onerror="this.parentNode.querySelector(\'.no-img\').style.display=\'flex\'; this.style.display=\'none\'">'
+    : '';
+  var noImgStyle = item.imageUrl ? 'display:none' : '';
+  div.innerHTML = imgHtml +
+    '<div class="no-img" style="' + noImgStyle + '">No photo</div>' +
+    '<div class="card-body">' +
+      '<div class="card-top">' +
+        '<div class="card-name">' + item.name + '</div>' +
+        '<div class="card-price">$' + parseFloat(item.price).toFixed(2) + '</div>' +
+      '</div>' +
+      '<div class="card-controls">' +
+        '<input type="checkbox" id="chk-' + item.id + '" onchange="toggleItem(' + item.id + ', this)">' +
+        '<label for="chk-' + item.id + '">Add to order</label>' +
+        '<select id="qty-' + item.id + '" onchange="changeQty(' + item.id + ', this)" disabled>' +
+          [1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<option>' + n + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+    '</div>';
+  return div;
+}
+
+function toggleItem(id, cb){
+  var item = menuData.find(function(i){ return String(i.id) === String(id); });
+  var qtyEl = document.getElementById('qty-' + id);
+  var cardEl = document.getElementById('card-' + id);
+  if (cb.checked){
+    qtyEl.disabled = false;
+    orderItems[id] = { name: item.name, price: parseFloat(item.price), qty: 1 };
+    cardEl.classList.add('selected');
+  } else {
+    qtyEl.disabled = true;
+    qtyEl.value = 1;
+    delete orderItems[id];
+    cardEl.classList.remove('selected');
+  }
+  updateSummary();
+}
+
+function changeQty(id, sel){
+  if (orderItems[id]) { orderItems[id].qty = parseInt(sel.value); }
+  updateSummary();
+}
+
+function updateSummary(){
+  var container = document.getElementById('summary-items');
+  var ids = Object.keys(orderItems);
+  if (ids.length === 0){
+    container.innerHTML = '<div class="empty-cart">No items selected yet.</div>';
+    document.getElementById('total-amount').textContent = '$0.00';
+    return;
+  }
+  var html = '';
+  var total = 0;
+  ids.forEach(function(id){
+    var it = orderItems[id];
+    var sub = it.price * it.qty;
+    total += sub;
+    html += '<div class="summary-item"><span>' + it.name + ' x' + it.qty + '</span><span>$' + sub.toFixed(2) + '</span></div>';
+  });
+  container.innerHTML = html;
+  document.getElementById('total-amount').textContent = '$' + total.toFixed(2);
+}
+
+function placeOrder(){
+  var name = document.getElementById('customer-name').value.trim();
+  var phone = document.getElementById('customer-phone').value.trim();
+  var date = document.getElementById('pickup-date').value;
+  var time = document.getElementById('pickup-time').value;
+  var notes = document.getElementById('order-notes').value.trim();
+  var msgEl = document.getElementById('order-message');
+  msgEl.innerHTML = '';
+
+  if (!name){ showMsg('Please enter your name.', 'error'); return; }
+  if (!phone){ showMsg('Please enter your mobile number.', 'error'); return; }
+  if (!date){ showMsg('Please select a pickup date.', 'error'); return; }
+  if (!time){ showMsg('Please select a pickup time.', 'error'); return; }
+  if (Object.keys(orderItems).length === 0){ showMsg('Please select at least one item.', 'error'); return; }
+
+  var items = Object.values(orderItems);
+  var total = items.reduce(function(s, i){ return s + i.price * i.qty; }, 0);
+
+  var payload = {
+    action: 'placeOrder',
+    customerName: name, phone: phone,
+    pickupDate: date, pickupTime: time,
+    items: items, totalAmount: total.toFixed(2), notes: notes
+  };
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').textContent = 'Placing order…';
+
+  // Use no-cors mode with URL-encoded body to avoid CORS preflight issues with Apps Script.
+  // We embed JSON in a form field called "data" — doPost reads e.parameter.data on the server.
+  var formData = new URLSearchParams();
+  formData.append('data', JSON.stringify(payload));
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: formData
+  })
+  .then(function() {
+    // no-cors returns an opaque response — we can't read it.
+    // If fetch resolved (didn't throw), the request reached the server successfully.
+    showMsg('✅ Order placed! We will confirm via phone shortly. Thank you, ' + name + '!', 'success');
+    orderItems = {};
+    updateSummary();
+    document.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked = false; });
+    document.querySelectorAll('select[id^=qty]').forEach(function(s){ s.value = 1; s.disabled = true; });
+    document.querySelectorAll('.menu-card').forEach(function(c){ c.classList.remove('selected'); });
+    document.getElementById('customer-name').value = '';
+    document.getElementById('customer-phone').value = '';
+    document.getElementById('pickup-date').value = '';
+    document.getElementById('pickup-time').value = '';
+    document.getElementById('order-notes').value = '';
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').textContent = 'Place Order';
+  })
+  .catch(function(err){
+    showMsg('Connection error. Please try again or call us directly at 440-903-9090.', 'error');
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').textContent = 'Place Order';
+  });
+}
+
+function showMsg(text, type){
+  var el = document.getElementById('order-message');
+  el.innerHTML = '<div class="message ' + type + '">' + text + '</div>';
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

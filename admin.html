@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amma's Kitchen – Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #8B0000; --crimson-light: #B22222;
+    --gold: #C9A84C; --cream: #FDF8F0;
+    --warm-white: #FFFEF9; --text-dark: #1a1a1a;
+    --text-muted: #666; --border: #E8DDD0;
+    --success: #2e7d32; --warning: #e65100;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); }
+
+  header {
+    background: var(--crimson); color: white;
+    padding: 1.2rem 2rem; display: flex;
+    align-items: center; justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+  }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+  header span { font-size: 0.85rem; color: #FFD9D9; }
+
+  nav {
+    background: #6B0000; display: flex; gap: 0; border-bottom: 2px solid var(--gold);
+  }
+  nav button {
+    background: none; border: none; color: #FFD9D9;
+    padding: 0.8rem 1.5rem; font-family: 'Lato', sans-serif;
+    font-size: 0.95rem; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.15s;
+  }
+  nav button.active, nav button:hover { background: var(--gold); color: var(--crimson); font-weight: 700; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 0.5rem; }
+  .panel-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--crimson); }
+
+  .btn {
+    background: var(--crimson); color: white; border: none;
+    padding: 0.5rem 1.2rem; border-radius: 6px; font-size: 0.9rem;
+    cursor: pointer; font-family: 'Lato', sans-serif; font-weight: 700;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--crimson-light); }
+  .btn.secondary { background: var(--gold); color: var(--crimson); }
+  .btn.secondary:hover { background: #B8922B; }
+  .btn.sm { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+  .btn.green { background: #2e7d32; }
+  .btn.green:hover { background: #1b5e20; }
+
+  .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filters input, .filters select {
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.4rem 0.7rem; font-size: 0.88rem;
+    background: var(--warm-white); font-family: 'Lato', sans-serif;
+  }
+
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; margin-bottom: 1.2rem; }
+  .stat-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; text-align: center; }
+  .stat-card .num { font-size: 1.8rem; font-weight: 700; color: var(--crimson); }
+  .stat-card .lbl { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead tr { background: var(--crimson); color: white; }
+  th { padding: 0.65rem 0.7rem; text-align: left; font-weight: 700; white-space: nowrap; }
+  td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: #FFF5EC; }
+  tr.delivered td { opacity: 0.6; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .badge.yes { background: #c8e6c9; color: #1b5e20; }
+  .badge.no { background: #ffccbc; color: #bf360c; }
+  .badge.pending { background: #fff9c4; color: #f57f17; }
+
+  select.inline {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 2px 5px; font-size: 0.82rem; background: var(--cream);
+    max-width: 120px;
+  }
+  input.inline {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 2px 6px; font-size: 0.82rem; background: var(--cream); width: 110px;
+  }
+
+  .items-detail { font-size: 0.78rem; color: var(--text-muted); max-width: 240px; line-height: 1.4; }
+
+  /* Menu editor */
+  .menu-editor table th { background: var(--crimson); }
+  .menu-editor td input, .menu-editor td select {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 4px 6px; font-size: 0.85rem; font-family: 'Lato', sans-serif;
+    background: var(--cream); width: 100%;
+  }
+  .menu-editor .del-btn { color: #c62828; background: none; border: none; cursor: pointer; font-size: 1rem; }
+
+  .loading { text-align: center; color: var(--text-muted); padding: 2rem; }
+  .msg { padding: 0.7rem 1rem; border-radius: 7px; margin-bottom: 0.8rem; font-weight: 700; }
+  .msg.success { background: #e8f5e9; color: #2e7d32; }
+  .msg.error { background: #fde8e8; color: #c62828; }
+
+  /* login */
+  .login-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center; z-index: 999;
+  }
+  .login-box {
+    background: var(--warm-white); border-radius: 14px; padding: 2.5rem 2rem;
+    text-align: center; min-width: 300px; border: 2px solid var(--gold);
+  }
+  .login-box h2 { font-family: 'Playfair Display', serif; color: var(--crimson); margin-bottom: 1rem; }
+  .login-box input {
+    width: 100%; border: 1px solid var(--border); border-radius: 7px;
+    padding: 0.6rem 0.8rem; font-size: 1rem; margin-bottom: 0.8rem;
+    font-family: 'Lato', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <h2>🔐 Admin Login</h2>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1rem">Amma's Kitchen Admin Panel</p>
+    <input type="password" id="admin-pw" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()" style="width:100%">Login</button>
+    <div id="login-msg" style="margin-top:0.6rem;font-size:0.85rem;color:red"></div>
+  </div>
+</div>
+
+<header>
+  <h1>Amma's Kitchen – Admin</h1>
+  <span id="admin-label"></span>
+</header>
+<nav>
+  <button class="active" onclick="switchTab('orders', this)">📋 Orders</button>
+  <button onclick="switchTab('menu', this)">🍽️ Manage Menu</button>
+</nav>
+
+<main>
+  <!-- ORDERS TAB -->
+  <div class="tab-panel active" id="tab-orders">
+    <div class="stats-row" id="stats-row"></div>
+    <div class="panel-header">
+      <h2>All Orders</h2>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn secondary" onclick="loadOrders()">🔄 Refresh</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input type="text" id="search-orders" placeholder="Search name / phone / order ID…" oninput="filterOrders()">
+      <select id="filter-delivered" onchange="filterOrders()">
+        <option value="">All (delivered)</option>
+        <option value="No">Pending</option>
+        <option value="Yes">Delivered</option>
+      </select>
+      <select id="filter-paid" onchange="filterOrders()">
+        <option value="">All (paid)</option>
+        <option value="No">Unpaid</option>
+        <option value="Yes">Paid</option>
+      </select>
+      <input type="date" id="filter-date" onchange="filterOrders()">
+    </div>
+    <div id="orders-msg"></div>
+    <div class="table-wrap">
+      <table id="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Order Date</th><th>Customer</th><th>Phone</th>
+            <th>Pickup Date</th><th>Time</th><th>Items</th><th>Total</th>
+            <th>Delivered</th><th>Paid</th><th>Paid To</th><th>Paid Date</th>
+            <th>Payment</th><th>Fulfilled By</th><th>Save</th>
+          </tr>
+        </thead>
+        <tbody id="orders-body">
+          <tr><td colspan="15" class="loading">Loading orders…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MENU TAB -->
+  <div class="tab-panel" id="tab-menu">
+    <div id="menu-msg"></div>
+
+    <!-- Section Manager -->
+    <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1.5rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--crimson);margin:0;">📂 Manage Sections</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="addSection()">+ Add Section</button>
+          <button class="btn green" onclick="saveSections()">💾 Save Sections</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.8rem;">Add or remove sections. Drag to reorder. Deleting a section does <strong>not</strong> delete its menu items — reassign them first.</p>
+      <div id="sections-list" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;min-height:38px;"></div>
+    </div>
+
+    <!-- Menu Items Editor -->
+    <div class="panel-header">
+      <h2>Weekly Menu Items</h2>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn secondary" onclick="addMenuItem()">+ Add Item</button>
+        <button class="btn green" onclick="saveMenu()">💾 Save Menu</button>
+      </div>
+    </div>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem">
+      Set <strong>Available = No</strong> to hide items from customers this week. Paste a public Google Drive image link in the Image URL column.
+    </p>
+    <div class="table-wrap menu-editor">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Section</th><th>Name</th><th>Price ($)</th><th>Available</th><th>Image URL</th><th></th></tr>
+        </thead>
+        <tbody id="menu-body">
+          <tr><td colspan="7" class="loading">Loading menu…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzack4mQ3LWwIZZ6ZxMLQXqPg5BWbDp4e1PZUKGrbZDp0KxHCOXbK-fEaoZLKywUx9/exec"; // !! Replace !!
+var ADMIN_PASSWORD = "ammas2026"; // Change this!
+var SECTIONS = ["Evening Snacks","Biryani","Entrée","Curry Point","Dessert","Dosa Batter"]; // live list, mutated by section editor
+
+var DEFAULT_MENU = [
+  {id:1,  section:"Evening Snacks", name:"Veg / Egg Puff (2pc)",      price:4.99,  available:"Yes", imageUrl:""},
+  {id:2,  section:"Evening Snacks", name:"Medhu Vada",                 price:4.99,  available:"Yes", imageUrl:""},
+  {id:3,  section:"Evening Snacks", name:"Chicken 65",                 price:11.99, available:"Yes", imageUrl:""},
+  {id:4,  section:"Evening Snacks", name:"Punugulu",                   price:4.99,  available:"Yes", imageUrl:""},
+  {id:5,  section:"Biryani",        name:"Chicken Biryani",            price:11.99, available:"Yes", imageUrl:""},
+  {id:6,  section:"Biryani",        name:"Mutton Biryani",             price:14.99, available:"Yes", imageUrl:""},
+  {id:7,  section:"Biryani",        name:"Paneer / Veg Biryani",       price:9.99,  available:"Yes", imageUrl:""},
+  {id:8,  section:"Biryani",        name:"Sweet Paan",                 price:1.49,  available:"Yes", imageUrl:""},
+  {id:9,  section:"Entrée",         name:"Paneer Frankie",             price:5.99,  available:"Yes", imageUrl:""},
+  {id:10, section:"Entrée",         name:"Pepper Chicken",             price:11.49, available:"Yes", imageUrl:""},
+  {id:11, section:"Entrée",         name:"Fried Rice",                 price:9.99,  available:"Yes", imageUrl:""},
+  {id:12, section:"Curry Point",    name:"Vada Curry",                 price:7.99,  available:"Yes", imageUrl:""},
+  {id:13, section:"Curry Point",    name:"Malai Kofta",                price:11.99, available:"Yes", imageUrl:""},
+  {id:14, section:"Curry Point",    name:"Vatha Kuzhambu",             price:5.49,  available:"Yes", imageUrl:""},
+  {id:15, section:"Curry Point",    name:"Sambar",                     price:5.49,  available:"Yes", imageUrl:""},
+  {id:16, section:"Curry Point",    name:"Veg Kurma",                  price:6.49,  available:"Yes", imageUrl:""},
+  {id:17, section:"Curry Point",    name:"Paneer Butter Masala",       price:8.49,  available:"Yes", imageUrl:""},
+  {id:18, section:"Curry Point",    name:"Channa Masala",              price:7.49,  available:"Yes", imageUrl:""},
+  {id:19, section:"Curry Point",    name:"Chicken Gravy",              price:10.99, available:"Yes", imageUrl:""},
+  {id:20, section:"Curry Point",    name:"Mutton Gravy",               price:13.99, available:"Yes", imageUrl:""},
+  {id:21, section:"Curry Point",    name:"Shrimp Thokku",              price:15.99, available:"Yes", imageUrl:""},
+  {id:22, section:"Dessert",        name:"Gajar (Carrot) Halwa",       price:9.99,  available:"Yes", imageUrl:""},
+  {id:23, section:"Dessert",        name:"Bread Halwa",                price:6.99,  available:"Yes", imageUrl:""},
+  {id:24, section:"Dosa Batter",    name:"Idli / Dosa Batter (32 oz)", price:5.00,  available:"Yes", imageUrl:""}
+];
+var FULFILLED_BY = ["", "Hema", "Kavitha", "Pavithra", "Shankari"];
+var allOrders = [];
+var menuItems = [];
+var nextId = 100;
+
+function doLogin(){
+  var pw = document.getElementById('admin-pw').value;
+  if (pw === ADMIN_PASSWORD){
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('admin-label').textContent = 'Logged in as Admin';
+    loadSections(function(){ loadMenu(); });
+    loadOrders();
+  } else {
+    document.getElementById('login-msg').textContent = 'Wrong password. Try again.';
+  }
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ---- ORDERS ----
+function loadOrders(){
+  document.getElementById('orders-body').innerHTML = '<tr><td colspan="15" class="loading">Loading…</td></tr>';
+  fetch(SCRIPT_URL + '?action=getOrders')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      allOrders = (data.orders || []).reverse();
+      renderStats();
+      renderOrders(allOrders);
+    })
+    .catch(function(){ document.getElementById('orders-body').innerHTML = '<tr><td colspan="15" style="color:red;text-align:center">Could not load orders.</td></tr>'; });
+}
+
+function renderStats(){
+  var total = allOrders.length;
+  var pending = allOrders.filter(function(o){ return o.delivered !== 'Yes'; }).length;
+  var unpaid = allOrders.filter(function(o){ return o.paid !== 'Yes'; }).length;
+  var revenue = allOrders.reduce(function(s,o){ return s + (parseFloat(o.totalAmount)||0); }, 0);
+  document.getElementById('stats-row').innerHTML =
+    stat(total,'Total Orders') + stat(pending,'Pending Pickup') + stat(unpaid,'Unpaid') + '$' + revenue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',') + '</div><div class="lbl">Total Revenue</div></div>';
+  document.getElementById('stats-row').innerHTML =
+    stat(total,'Total Orders') + stat(pending,'Pending Pickup') + stat(unpaid,'Unpaid') +
+    '<div class="stat-card"><div class="num">$' + revenue.toFixed(2) + '</div><div class="lbl">Total Revenue</div></div>';
+}
+function stat(n,l){ return '<div class="stat-card"><div class="num">' + n + '</div><div class="lbl">' + l + '</div></div>'; }
+
+function filterOrders(){
+  var q = document.getElementById('search-orders').value.toLowerCase();
+  var del = document.getElementById('filter-delivered').value;
+  var paid = document.getElementById('filter-paid').value;
+  var date = document.getElementById('filter-date').value;
+  var filtered = allOrders.filter(function(o){
+    var matchQ = !q || (o.orderId||'').toLowerCase().includes(q) || (o.customerName||'').toLowerCase().includes(q) || (o.phone||'').includes(q);
+    var matchDel = !del || o.delivered === del;
+    var matchPaid = !paid || o.paid === paid;
+    var matchDate = !date || (o.pickupDate||'').includes(date);
+    return matchQ && matchDel && matchPaid && matchDate;
+  });
+  renderOrders(filtered);
+}
+
+function renderOrders(orders){
+  var tbody = document.getElementById('orders-body');
+  if (orders.length === 0){ tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:var(--text-muted)">No orders found.</td></tr>'; return; }
+  tbody.innerHTML = orders.map(function(o, idx){
+    return '<tr class="' + (o.delivered==='Yes'?'delivered':'') + '" id="row-' + o.orderId + '">' +
+      '<td style="font-size:0.78rem">' + o.orderId + '</td>' +
+      '<td style="white-space:nowrap;font-size:0.8rem">' + o.orderDate + '</td>' +
+      '<td><strong>' + o.customerName + '</strong></td>' +
+      '<td>' + o.phone + '</td>' +
+      '<td style="white-space:nowrap">' + o.pickupDate + '</td>' +
+      '<td>' + o.pickupTime + '</td>' +
+      '<td><div class="items-detail">' + (o.items||'').split(';').join('<br>') + '</div></td>' +
+      '<td><strong>$' + parseFloat(o.totalAmount||0).toFixed(2) + '</strong></td>' +
+      '<td><select class="inline" id="del-' + o.orderId + '" onchange="markDelivered(\'' + o.orderId + '\')">' +
+        '<option' + (o.delivered==='No'?' selected':'') + '>No</option><option' + (o.delivered==='Yes'?' selected':'') + '>Yes</option></select></td>' +
+      '<td><select class="inline" id="paid-' + o.orderId + '">' +
+        '<option' + (o.paid==='No'?' selected':'') + '>No</option><option' + (o.paid==='Yes'?' selected':'') + '>Yes</option></select></td>' +
+      '<td><input class="inline" id="paidto-' + o.orderId + '" value="' + (o.paidTo||'') + '" placeholder="Paid to…"></td>' +
+      '<td><input class="inline" type="date" id="paiddate-' + o.orderId + '" value="' + (o.paidDate||'') + '"></td>' +
+      '<td><select class="inline" id="payform-' + o.orderId + '">' +
+        ['','Cash','Zelle','Venmo','Check','Other'].map(function(v){ return '<option' + (o.paymentForm===v?' selected':'') + '>' + v + '</option>'; }).join('') +
+      '</select></td>' +
+      '<td><select class="inline" id="ful-' + o.orderId + '">' +
+        FULFILLED_BY.map(function(v){ return '<option' + (o.fulfilledBy===v?' selected':'') + '>' + v + '</option>'; }).join('') +
+      '</select></td>' +
+      '<td><button class="btn sm" onclick="saveOrder(\'' + o.orderId + '\')">Save</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function markDelivered(id){
+  var sel = document.getElementById('del-' + id);
+  var row = document.getElementById('row-' + id);
+  if (sel.value === 'Yes') row.classList.add('delivered');
+  else row.classList.remove('delivered');
+}
+
+// Shared POST helper — uses form-encoded body to avoid CORS preflight with Apps Script
+function postToScript(payload, onSuccess, onError) {
+  var formData = new URLSearchParams();
+  formData.append('data', JSON.stringify(payload));
+  fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: formData })
+    .then(function() { if (onSuccess) onSuccess(); })
+    .catch(function(err) { if (onError) onError(err); });
+}
+
+function saveOrder(orderId){
+  var data = {
+    action: 'updateOrder', orderId: orderId,
+    delivered: document.getElementById('del-' + orderId).value,
+    paid: document.getElementById('paid-' + orderId).value,
+    paidTo: document.getElementById('paidto-' + orderId).value,
+    paidDate: document.getElementById('paiddate-' + orderId).value,
+    paymentForm: document.getElementById('payform-' + orderId).value,
+    fulfilledBy: document.getElementById('ful-' + orderId).value
+  };
+  postToScript(data, function(){
+    var btn = document.querySelector('#row-' + orderId + ' .btn');
+    if (btn) { var orig = btn.textContent; btn.textContent = '✓ Saved'; btn.style.background = '#2e7d32'; setTimeout(function(){ btn.textContent = orig; btn.style.background = ''; }, 1800); }
+  }, function(){
+    alert('Could not save order. Check your connection.');
+  });
+}
+
+// ---- SECTIONS ----
+function loadSections(callback) {
+  if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    renderSectionsList();
+    if (callback) callback();
+    return;
+  }
+  fetch(SCRIPT_URL + '?action=getSections')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data.sections && data.sections.length) SECTIONS = data.sections;
+      renderSectionsList();
+      if (callback) callback();
+    })
+    .catch(function(){
+      renderSectionsList();
+      if (callback) callback();
+    });
+}
+
+function renderSectionsList() {
+  var container = document.getElementById('sections-list');
+  container.innerHTML = SECTIONS.map(function(sec, i){
+    return '<div style="display:inline-flex;align-items:center;background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:4px 10px 4px 14px;gap:6px;font-size:0.88rem;">' +
+      '<span>' + sec + '</span>' +
+      '<button onclick="deleteSectionAt(' + i + ')" title="Delete section" style="background:none;border:none;color:#c62828;cursor:pointer;font-size:1rem;line-height:1;padding:0 2px;">✕</button>' +
+    '</div>';
+  }).join('') +
+  '<button onclick="addSection()" style="background:none;border:1.5px dashed var(--border);border-radius:20px;padding:4px 14px;font-size:0.88rem;color:var(--text-muted);cursor:pointer;">+ Add section</button>';
+}
+
+function addSection() {
+  var name = prompt('Enter new section name:');
+  if (!name || !name.trim()) return;
+  name = name.trim();
+  if (SECTIONS.indexOf(name) !== -1) { alert('Section already exists.'); return; }
+  SECTIONS.push(name);
+  renderSectionsList();
+  renderMenuEditor();
+}
+
+function deleteSectionAt(i) {
+  var sec = SECTIONS[i];
+  var hasItems = menuItems.some(function(it){ return it.section === sec; });
+  var msg = hasItems
+    ? 'Section "' + sec + '" has menu items assigned to it.\nDeleting will NOT remove those items — you should reassign them first.\n\nDelete section anyway?'
+    : 'Delete section "' + sec + '"?';
+  if (!confirm(msg)) return;
+  SECTIONS.splice(i, 1);
+  renderSectionsList();
+  renderMenuEditor();
+}
+
+function saveSections() {
+  var msg = document.getElementById('menu-msg');
+  if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    msg.innerHTML = '<div class="msg success">✅ Sections updated locally. Connect Google Sheets to persist changes.</div>';
+    setTimeout(function(){ msg.innerHTML=''; }, 4000);
+    return;
+  }
+  postToScript({ action:'saveSections', sections: SECTIONS }, function(){
+    msg.innerHTML = '<div class="msg success">✅ Sections saved!</div>';
+    setTimeout(function(){ msg.innerHTML=''; }, 3000);
+  }, function(){
+    msg.innerHTML = '<div class="msg error">Could not save sections.</div>';
+  });
+}
+
+// ---- MENU ----
+function loadMenu(){
+  if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    nextId = 25;
+    renderMenuEditor();
+    return;
+  }
+  fetch(SCRIPT_URL + '?action=getMenu')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      menuItems = data.items && data.items.length ? data.items : JSON.parse(JSON.stringify(DEFAULT_MENU));
+      nextId = menuItems.length ? Math.max.apply(null, menuItems.map(function(i){ return parseInt(i.id)||0; })) + 1 : 25;
+      renderMenuEditor();
+    })
+    .catch(function(){
+      menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      nextId = 25;
+      renderMenuEditor();
+    });
+}
+
+function renderMenuEditor(){
+  var tbody = document.getElementById('menu-body');
+  tbody.innerHTML = menuItems.map(function(item, idx){
+    return '<tr id="mrow-' + idx + '">' +
+      '<td style="color:var(--text-muted);font-size:0.8rem">' + item.id + '</td>' +
+      '<td><select class="inline" id="msec-' + idx + '">' +
+        SECTIONS.map(function(s){ return '<option' + (item.section===s?' selected':'') + '>' + s + '</option>'; }).join('') +
+      '</select></td>' +
+      '<td><input id="mname-' + idx + '" value="' + (item.name||'') + '" style="min-width:160px"></td>' +
+      '<td><input id="mprice-' + idx + '" type="number" value="' + item.price + '" step="0.01" style="width:80px"></td>' +
+      '<td><select id="mavail-' + idx + '">' +
+        '<option' + (item.available==='Yes'?' selected':'') + '>Yes</option><option' + (item.available==='No'?' selected':'') + '>No</option>' +
+      '</select></td>' +
+      '<td><input id="mimg-' + idx + '" value="' + (item.imageUrl||'') + '" placeholder="https://drive.google.com/…" style="min-width:180px"></td>' +
+      '<td><button class="del-btn" onclick="deleteMenuItem(' + idx + ')" title="Delete">✕</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function addMenuItem(){
+  menuItems.push({ id: nextId++, section: SECTIONS[0] || '', name: '', price: 0, available: 'Yes', imageUrl: '' });
+  renderMenuEditor();
+  document.getElementById('menu-body').lastElementChild.scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteMenuItem(idx){
+  if (!confirm('Delete "' + menuItems[idx].name + '"?')) return;
+  menuItems.splice(idx, 1);
+  renderMenuEditor();
+}
+
+function saveMenu(){
+  var updated = menuItems.map(function(item, idx){
+    return {
+      id: item.id,
+      section: document.getElementById('msec-' + idx).value,
+      name: document.getElementById('mname-' + idx).value,
+      price: parseFloat(document.getElementById('mprice-' + idx).value) || 0,
+      available: document.getElementById('mavail-' + idx).value,
+      imageUrl: document.getElementById('mimg-' + idx).value
+    };
+  });
+  if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    menuItems = updated;
+    var msg = document.getElementById('menu-msg');
+    msg.innerHTML = '<div class="msg success">✅ Menu updated locally. Connect Google Sheets to persist across sessions.</div>';
+    setTimeout(function(){ msg.innerHTML=''; }, 4000);
+    return;
+  }
+  var msg = document.getElementById('menu-msg');
+  postToScript({ action:'saveMenu', items: updated }, function(){
+    menuItems = updated;
+    msg.innerHTML = '<div class="msg success">✅ Menu saved! Customers will see the updated menu.</div>';
+    setTimeout(function(){ msg.innerHTML=''; }, 4000);
+  }, function(){
+    msg.innerHTML = '<div class="msg error">Save failed. Check your connection and Apps Script URL.</div>';
+  });
+}
+</script>
+</body>
+</html>
